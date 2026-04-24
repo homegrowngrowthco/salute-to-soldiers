@@ -1,0 +1,40 @@
+name: IndexNow Ping
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for Netlify deployment to finish
+        run: sleep 180
+
+      - name: Ping IndexNow
+        run: |
+          RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" \
+            -X POST "https://api.indexnow.org/indexnow" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -d '{
+              "host": "asalutetosoldiers.com",
+              "key": "667df08cf4b2b407d8d2a4b04acc629d",
+              "keyLocation": "https://asalutetosoldiers.com/667df08cf4b2b407d8d2a4b04acc629d.txt",
+              "urlList": [
+                "https://asalutetosoldiers.com/",
+                "https://asalutetosoldiers.com/about",
+                "https://asalutetosoldiers.com/events",
+                "https://asalutetosoldiers.com/donate",
+                "https://asalutetosoldiers.com/gallery",
+                "https://asalutetosoldiers.com/sponsors",
+                "https://asalutetosoldiers.com/contact"
+              ]
+            }')
+          echo "IndexNow response: $RESPONSE"
+          if [ "$RESPONSE" = "200" ] || [ "$RESPONSE" = "202" ]; then
+            echo "IndexNow ping successful"
+          else
+            echo "IndexNow ping returned HTTP $RESPONSE — check https://api.indexnow.org for status codes"
+            exit 1
+          fi
